@@ -619,4 +619,62 @@ public class Balancing {
 ```
 
 </JavaSection>
+<PySection>
+
+```py
+from bisect import bisect_right
+
+with open("balancing.in") as read:
+	cow_num = int(read.readline())
+	cows = [tuple(map(int, read.readline().split())) for _ in range(cow_num)]
+
+
+def pos_of_interest(pos):
+	"""Returns the list of *important* coordinates"""
+	sz = len(pos)
+	pos = sorted(pos)
+
+	distinct = []  # List of all the distinct positions
+	# For each of those distinct positions,
+	# how many have the same or lesser position?
+	num_left = []
+	for i in range(sz):
+		if i == sz - 1 or pos[i] != pos[i + 1]:
+			distinct.append(pos[i] + 1)
+			num_left.append(i + 1)
+
+	important = []
+	for i in range(len(distinct)):
+		# We can just move the fence to the right, so ignore this
+		if i + 1 < len(distinct) and num_left[i + 1] <= sz // 3:
+			continue
+		# Same, but to the left
+		if i > 0 and num_left[i - 1] >= sz - sz // 3:
+			continue
+		important.append(distinct[i])
+
+	return important
+
+
+to_check_x = pos_of_interest([x for x, _ in cows])
+to_check_y = pos_of_interest([y for _, y in cows])
+all_y = sorted(y for _, y in cows)
+
+most_balanced = cow_num
+for x in to_check_x:
+	# The y-positions of the cows to the left of the fence at x
+	left_y = sorted(y for cx, y in cows if cx <= x)
+	for y in to_check_y:
+		# Try placing a fence centered at (x, y)
+		bottom_left = bisect_right(left_y, y)
+		top_left = len(left_y) - bottom_left
+		bottom_right = bisect_right(all_y, y) - bottom_left
+		top_right = cow_num - len(left_y) - bottom_right
+		balance = max(bottom_left, top_left, bottom_right, top_right)
+		most_balanced = min(most_balanced, balance)
+
+print(most_balanced, file=open("balancing.out", "w"))
+```
+
+</PySection>
 </LanguageSection>
